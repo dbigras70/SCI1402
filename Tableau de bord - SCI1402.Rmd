@@ -1,0 +1,155 @@
+---
+title: "Tableau de bord - SCI1402"
+author: "Daniel Bigras"
+date: "`r Sys.Date()`"
+output: html_document
+---
+
+```r
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo = FALSE,
+  warning = FALSE,
+  message = FALSE
+)
+```
+```
+
+```{r, include=FALSE}
+source("PROJET_SCI1402.R")
+```
+
+## Portrait de la population
+
+```{r}
+par(mfrow=c(1,1))
+
+hist(echantillon_analyse$RIDAGEYR,
+     main="Distribution de l'âge",
+     xlab="Âge",
+     ylab="Participants",
+     col="#4C9BE8",
+     border="white")
+```
+
+## Apports nutritionnels
+
+```{r}
+par(mfrow=c(1,4))
+
+hist(echantillon_analyse$DR1TCARB,
+     main="Glucides",
+     xlab="Grammes par jour",
+     ylab="Participants",
+     col="#2C7BB6",
+     border="white")
+
+hist(echantillon_analyse$DR1TTFAT,
+     main="Lipides",
+     xlab="Grammes par jour",
+     ylab="Participants",
+     col="#D7191C",
+     border="white")
+
+hist(echantillon_analyse$DR1TPROT,
+     main="Protéines",
+     xlab="Grammes par jour",
+     ylab="Participants",
+     col="#FDAE61",
+     border="white")
+
+boxplot(echantillon_analyse$DR1TKCAL,
+        main="Apport énergétique",
+        ylab="Calories par jour",
+        col="#ABD9E9")
+```
+        
+
+## Indicateurs anthropométriques
+
+```{r}
+par(mfrow=c(1,2))
+
+hist(echantillon_analyse$BMXBMI,
+     main="Distribution de l'IMC",
+     xlab="IMC",
+     ylab="Participants",
+     col="#66BD63",
+     border="white")
+
+hist(echantillon_analyse$WHtR,
+     main="Ratio taille/grandeur",
+     xlab="RTTT",
+     ylab="Participants",
+     col="#F46D43",
+     border="white")
+```
+
+## Associations entre nutrition et santé
+
+```{r}
+par(mfrow=c(1,2))
+
+plot(echantillon_analyse$DR1TKCAL,
+     echantillon_analyse$WHtR,
+     pch=16,
+     col=rgb(0.2,0.4,0.8,0.2),
+     xlab="Calories",
+     ylab="RTTT",
+     main="Calories vs RTTT")
+
+plot(echantillon_analyse$DR1TKCAL,
+     echantillon_analyse$BMXBMI,
+     pch=16,
+     col=rgb(0.8,0.2,0.2,0.2),
+     xlab="Calories",
+     ylab="IMC",
+     main="Calories vs IMC")
+```
+
+## Associations selon l'âge et le sexe
+
+```{r}
+par(mfrow=c(1,2))
+
+donnees_graphique <- echantillon_analyse[
+  !is.na(echantillon_analyse$AGE_CAT) &
+  !is.na(echantillon_analyse$SEXE) &
+  !is.na(echantillon_analyse$WHtR),
+]
+
+donnees_graphique$SEXE <- factor(donnees_graphique$SEXE,
+                                 levels = c("Femme", "Homme"))
+
+interaction.plot(
+  donnees_graphique$AGE_CAT,
+  donnees_graphique$SEXE,
+  donnees_graphique$WHtR,
+  fun = mean,
+  col = c("#2C7BB6", "#D7191C"),
+  lwd = 3,
+  trace.label = "Sexe",
+  ylab = "RTTT moyen",
+  xlab = "Catégories d'âge",
+  main = "RTTT selon l'âge et le sexe"
+)
+
+donnees_graphique <- echantillon_analyse[
+  !is.na(echantillon_analyse$AGE_CAT) &
+  !is.na(echantillon_analyse$SEXE) &
+  !is.na(echantillon_analyse$BMXBMI),
+]
+
+interaction.plot(
+  donnees_graphique$AGE_CAT,
+  donnees_graphique$SEXE,
+  donnees_graphique$BMXBMI,
+  fun = mean,
+  col = c("#2C7BB6", "#D7191C"),
+  lwd = 3,
+  trace.label = "Sexe",
+  ylab = "IMC moyen",
+  xlab = "Catégories d'âge",
+  main = "IMC selon l'âge et le sexe"
+)
+```
